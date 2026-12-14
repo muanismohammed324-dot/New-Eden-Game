@@ -1,0 +1,808 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>New Eden - Zombie Survival</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #101923;
+    color: white;
+}
+
+header {
+    background: #07111c;
+    padding: 22px;
+    text-align: center;
+    border-bottom: 3px solid #16a9ff;
+}
+
+header h1 {
+    color: #16a9ff;
+    margin: 0;
+}
+
+.container {
+    max-width: 1100px;
+    margin: auto;
+    padding: 20px;
+}
+
+.stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+    gap: 12px;
+}
+
+.card {
+    background: #1d2c3b;
+    border: 1px solid #344b60;
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 15px;
+}
+
+.card h2 {
+    color: #16a9ff;
+    margin-top: 0;
+}
+
+.stat {
+    font-size: 25px;
+    font-weight: bold;
+    color: #42d9ff;
+}
+
+.teams {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 15px;
+}
+
+button {
+    background: #087fc1;
+    color: white;
+    border: none;
+    border-radius: 7px;
+    padding: 12px 16px;
+    margin: 5px;
+    cursor: pointer;
+    font-size: 15px;
+}
+
+button:hover {
+    background: #0ba9ef;
+}
+
+button:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+.progress {
+    background: #354657;
+    height: 14px;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 10px 0;
+}
+
+.bar {
+    height: 100%;
+    width: 100%;
+    background: #20c77a;
+    transition: width 0.3s;
+}
+
+#log {
+    background: #07111c;
+    height: 220px;
+    overflow-y: auto;
+    padding: 15px;
+    border-radius: 8px;
+    line-height: 1.7;
+}
+
+footer {
+    text-align: center;
+    padding: 20px;
+    color: #8ba5bd;
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <h1>NEW EDEN</h1>
+    <p>Zombie Survival & City Management</p>
+</header>
+
+<div class="container">
+
+    <div class="stats">
+
+        <div class="card">
+            <h3>Population</h3>
+            <div class="stat">800</div>
+        </div>
+
+        <div class="card">
+            <h3>Security Team</h3>
+            <div class="stat" id="personnel">100</div>
+        </div>
+
+        <div class="card">
+            <h3>Zombie Threat</h3>
+            <div class="stat" id="zombies">500</div>
+        </div>
+
+        <div class="card">
+            <h3>Civilians Rescued</h3>
+            <div class="stat" id="rescued">0</div>
+        </div>
+
+        <div class="card">
+            <h3>Mission Progress</h3>
+            <div class="stat" id="progressText">0%</div>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>🏰 New Eden Headquarters</h2>
+        <p>Perimeter Wall: Operational</p>
+        <p>CCTV Network: Active</p>
+        <p>Watchtowers: 8 Operational</p>
+        <p>Hospital: Operational</p>
+        <p>Communications: Online</p>
+    </div>
+
+    <h2>Security Department</h2>
+
+    <div class="teams">
+
+        <div class="card">
+            <h2>🔵 TEAM ALPHA</h2>
+            <h3>Defensive Team</h3>
+
+            <p>Captain: Marcus Hale</p>
+            <p>Squad Leader: Daniel Ross</p>
+            <p>Personnel: 50</p>
+            <p>Mission: Protect New Eden's perimeter.</p>
+
+            <h4>Team Readiness</h4>
+            <div class="progress">
+                <div class="bar" id="alphaBar"></div>
+            </div>
+
+            <p id="alphaStatus">Ready</p>
+
+            <button onclick="alphaDefend()">
+                Defend New Eden
+            </button>
+        </div>
+
+        <div class="card">
+            <h2>🔴 TEAM BRAVO</h2>
+            <h3>Containment & Rescue Team</h3>
+
+            <p>Captain: Elena Torres</p>
+            <p>Squad Leader: Maria Chen</p>
+            <p>Personnel: 50</p>
+            <p>Mission: Contain the zombie threat and rescue civilians.</p>
+
+            <h4>Team Readiness</h4>
+            <div class="progress">
+                <div class="bar" id="bravoBar"></div>
+            </div>
+
+            <p id="bravoStatus">Ready</p>
+
+            <button onclick="bravoRescue()">
+                Begin Rescue Mission
+            </button>
+        </div>
+
+    </div>
+
+    <div class="card">
+        <h2>🎮 Commander Control Panel</h2>
+
+        <button onclick="coordinateTeams()">
+            Coordinate Both Teams
+        </button>
+
+        <button onclick="restTeams()">
+            Rest & Recover
+        </button>
+
+        <button onclick="monitorCCTV()">
+            Check CCTV
+        </button>
+
+        <button onclick="nextDay()">
+            Advance Day
+        </button>
+
+        <button onclick="resetGame()">
+            Restart Game
+        </button>
+    </div>
+
+    <div class="card">
+        <h2>📊 Mission Dashboard</h2>
+
+        <p>Zombie Containment Progress</p>
+
+        <div class="progress">
+            <div class="bar" id="missionBar"></div>
+        </div>
+
+        <p id="missionStatus">Mission awaiting orders.</p>
+    </div>
+
+    <div class="card">
+        <h2>📡 Command Centre Log</h2>
+        <div id="log">
+            Welcome to New Eden, Commander!<br>
+            Security Department standing by.<br>
+            Awaiting your first command.
+        </div>
+    </div>
+
+</div>
+
+<footer>
+    NEW EDEN SURVIVAL SYSTEM | COMMANDER CONTROL
+</footer>
+
+<script>
+
+let zombies = 500;
+let rescued = 0;
+let alphaHealth = 100;
+let bravoHealth = 100;
+let missionProgress = 0;
+let day = 1;
+let gameOver = false;
+
+function log(message) {
+    const box = document.getElementById("log");
+
+    box.innerHTML +=
+        "<br>Day " + day + ": " + message;
+
+    box.scrollTop = box.scrollHeight;
+}
+
+function update() {
+
+    document.getElementById("zombies").textContent = zombies;
+
+    document.getElementById("rescued").textContent = rescued;
+
+    document.getElementById("alphaBar").style.width =
+        alphaHealth + "%";
+
+    document.getElementById("bravoBar").style.width =
+        bravoHealth + "%";
+
+    document.getElementById("alphaStatus").textContent =
+        alphaHealth > 40 ? "Ready" : "Needs Rest";
+
+    document.getElementById("bravoStatus").textContent =
+        bravoHealth > 40 ? "Ready" : "Needs Rest";
+
+    document.getElementById("progressText").textContent =
+        missionProgress + "%";
+
+    document.getElementById("missionBar").style.width =
+        missionProgress + "%";
+
+    document.getElementById("missionStatus").textContent =
+        missionProgress >= 100
+        ? "Mission Completed!"
+        : "Containment mission in progress.";
+
+    document.getElementById("personnel").textContent =
+        "100";
+
+}
+
+function alphaDefend() {
+
+    if (gameOver) return;
+
+    if (alphaHealth < 15) {
+        log("Team Alpha needs rest before its next operation.");
+        return;
+    }
+
+    alphaHealth -= 8;
+    missionProgress += 5;
+
+    if (missionProgress > 100) missionProgress = 100;
+
+    log("Captain Marcus Hale reports: Team Alpha has reinforced the perimeter.");
+
+    log("Squad Leader Daniel Ross confirms the defensive checkpoint is secure.");
+
+    update();
+
+}
+
+function bravoRescue() {
+
+    if (gameOver) return;
+
+    if (bravoHealth < 15) {
+        log("Team Bravo needs rest before its next operation.");
+        return;
+    }
+
+    bravoHealth -= 10;
+
+    let rescuedNow = Math.floor(Math.random() * 11) + 5;
+
+    rescued += rescuedNow;
+
+    zombies = Math.max(0, zombies - 10);
+
+    missionProgress += 10;
+
+    if (missionProgress > 100) missionProgress = 100;
+
+    log("Captain Elena Torres reports a successful civilian rescue.");
+
+    log("Squad Leader Maria Chen has brought " +
+        rescuedNow + " civilians to safety.");
+
+    update();
+
+}
+
+function coordinateTeams() {
+
+    if (gameOver) return;
+
+    if (alphaHealth < 15 || bravoHealth < 15) {
+        log("Both teams must have enough readiness to coordinate.");
+        return;
+    }
+
+    alphaHealth -= 5;
+    bravoHealth -= 5;
+
+    missionProgress += 15;
+
+    if (missionProgress > 100) missionProgress = 100;
+
+    zombies = Math.max(0, zombies - 20);
+
+    log("Both captains have coordinated their teams successfully.");
+
+    log("Team Alpha is maintaining the perimeter while Team Bravo supports containment.");
+
+    update();
+
+}
+
+function restTeams() {
+
+    if (gameOver) return;
+
+    alphaHealth = Math.min(100, alphaHealth + 30);
+    bravoHealth = Math.min(100, bravoHealth + 30);
+
+    log("Both teams have completed a recovery period.");
+
+    update();
+
+}
+
+function monitorCCTV() {
+
+    log("CCTV network checked.");
+
+    log("Eight watchtowers are operational.");
+
+    log("Communications Centre reports all camera feeds online.");
+
+}
+
+function nextDay() {
+
+    if (gameOver) return;
+
+    day++;
+
+    let increase = Math.floor(Math.random() * 20) + 5;
+
+    zombies += increase;
+
+    log("A new day begins.");
+
+    log(increase + " additional zombies detected outside New Eden.");
+
+    log("All departments are awaiting your orders.");
+
+    update();
+
+}
+
+function resetGame() {
+
+    zombies = 500;
+    rescued = 0;
+    alphaHealth = 100;
+    bravoHealth = 100;
+    missionProgress = 0;
+    day = 1;
+    gameOver = false;
+
+    document.getElementById("log").innerHTML =
+        "New Eden has restarted. Commander, awaiting orders.";
+
+    update();
+
+}
+
+update();
+
+</script>
+
+<link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+<header class="topbar">
+    <div>
+        <p class="eyebrow">SURVIVAL COMMAND NETWORK</p>
+        <h1>NEW EDEN</h1>
+        <p class="subtitle">Zombie Survival & City Management</p>
+    </div>
+
+    <div class="day-badge">
+        DAY <strong id="day">1</strong>
+    </div>
+</header>
+
+<main class="layout">
+
+<!-- CITY STATISTICS -->
+
+<section class="stats-grid">
+
+    <article class="stat-card">
+        <span>Population</span>
+        <strong id="population">800</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Security Personnel</span>
+        <strong id="personnel">100</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Zombie Threat</span>
+        <strong id="zombies">500</strong>
+    </article>
+
+    <article class="stat-card">
+        <span>Civilians Rescued</span>
+        <strong id="rescued">0</strong>
+    </article>
+
+</section>
+
+<!-- FOUNDER PROFILE -->
+
+<section class="panel">
+
+    <p class="eyebrow">SUPREME COMMANDER</p>
+    <h2>👑 Founder of New Eden</h2>
+
+    <h3>Commander</h3>
+
+    <p>Rank: Supreme Founder</p>
+    <p>Authority: All Departments</p>
+    <p>Special Ability: Infinite Resource System</p>
+    <p>Residence: Presidential Command Tower</p>
+
+</section>
+
+<!-- CHARACTER DIRECTORY -->
+
+<section class="panel">
+
+    <p class="eyebrow">PERSONNEL DATABASE</p>
+    <h2>👥 Character Directory</h2>
+
+    <div class="teams-grid">
+
+        <article class="team">
+
+            <h2>Marcus Hale</h2>
+            <p>Rank: Security Captain</p>
+            <p>Department: Security</p>
+            <p>Personality: Brave and disciplined</p>
+            <p>Skill: Leadership</p>
+
+        </article>
+
+        <article class="team">
+
+            <h2>Daniel Ross</h2>
+            <p>Rank: Squad Leader</p>
+            <p>Department: Security</p>
+            <p>Personality: Intelligent and organised</p>
+            <p>Skill: Coordination</p>
+
+        </article>
+
+        <article class="team">
+
+            <h2>Elena Torres</h2>
+            <p>Rank: Security Captain</p>
+            <p>Department: Security</p>
+            <p>Personality: Determined and intelligent</p>
+            <p>Skill: Leadership</p>
+
+        </article>
+
+        <article class="team">
+
+            <h2>Maria Chen</h2>
+            <p>Rank: Squad Leader</p>
+            <p>Department: Security</p>
+            <p>Personality: Strategic and compassionate</p>
+            <p>Skill: Organisation</p>
+
+        </article>
+
+    </div>
+
+</section>
+
+<!-- TEAM ALPHA -->
+
+<section class="panel">
+
+    <p class="eyebrow">PERIMETER DEFENCE</p>
+    <h2>🔵 TEAM ALPHA</h2>
+
+    <p>Captain: Marcus Hale</p>
+    <p>Squad Leader: Daniel Ross</p>
+    <p>Personnel: 50</p>
+
+    <p>Mission: Protect New Eden's perimeter.</p>
+
+    <div class="readiness">
+        <div>
+            <span>Team Readiness</span>
+            <strong id="alphaValue">100%</strong>
+        </div>
+
+        <div class="meter">
+            <i id="alphaBar"></i>
+        </div>
+    </div>
+
+    <button id="alphaBtn">
+        Secure Perimeter
+    </button>
+
+</section>
+
+<!-- TEAM BRAVO -->
+
+<section class="panel">
+
+    <p class="eyebrow">CIVILIAN SUPPORT</p>
+    <h2>🔴 TEAM BRAVO</h2>
+
+    <p>Captain: Elena Torres</p>
+    <p>Squad Leader: Maria Chen</p>
+    <p>Personnel: 50</p>
+
+    <p>Mission: Rescue civilians and support infection control.</p>
+
+    <div class="readiness">
+        <div>
+            <span>Team Readiness</span>
+            <strong id="bravoValue">100%</strong>
+        </div>
+
+        <div class="meter">
+            <i id="bravoBar"></i>
+        </div>
+    </div>
+
+    <button id="bravoBtn">
+        Begin Rescue Mission
+    </button>
+
+</section>
+
+<!-- DEPARTMENT DIRECTORS -->
+
+<section class="panel">
+
+    <p class="eyebrow">NEW EDEN GOVERNMENT</p>
+    <h2>🏢 Department Directors</h2>
+
+    <div class="teams-grid">
+
+        <article class="team">
+            <h3>🏥 Dr. Amelia Foster</h3>
+            <p>Chief Medical Officer</p>
+            <p>Department: Medical</p>
+            <p>Skill: Medical Expertise</p>
+        </article>
+
+        <article class="team">
+            <h3>🔬 Dr. Ryan Mitchell</h3>
+            <p>Research Director</p>
+            <p>Department: Research</p>
+            <p>Skill: Scientific Research</p>
+        </article>
+
+        <article class="team">
+            <h3>📦 Olivia Parker</h3>
+            <p>Logistics Director</p>
+            <p>Skill: Resource Management</p>
+        </article>
+
+        <article class="team">
+            <h3>🏗️ Michael Stone</h3>
+            <p>Construction Director</p>
+            <p>Skill: Engineering</p>
+        </article>
+
+        <article class="team">
+            <h3>⚡ Daniel Kim</h3>
+            <p>Electricity Director</p>
+            <p>Skill: Electrical Engineering</p>
+        </article>
+
+        <article class="team">
+            <h3>📡 Sarah Wilson</h3>
+            <p>Communications Director</p>
+            <p>Skill: Communications</p>
+        </article>
+
+        <article class="team">
+            <h3>🌾 Robert Hayes</h3>
+            <p>Agriculture Director</p>
+            <p>Skill: Farming</p>
+        </article>
+
+        <article class="team">
+            <h3>🎓 Grace Thompson</h3>
+            <p>Education Director</p>
+            <p>Skill: Teaching</p>
+        </article>
+
+    </div>
+
+</section>
+
+<!-- RECRUITMENT -->
+
+<section class="panel">
+
+    <p class="eyebrow">PERSONNEL MANAGEMENT</p>
+    <h2>👤 Recruitment Centre</h2>
+
+    <p>New residents can apply to join New Eden departments.</p>
+
+    <p>Available Departments:</p>
+
+    <ul>
+        <li>Security</li>
+        <li>Medical</li>
+        <li>Construction</li>
+        <li>Research</li>
+        <li>Logistics</li>
+        <li>Electricity</li>
+        <li>Communications</li>
+        <li>Agriculture</li>
+    </ul>
+
+</section>
+
+<!-- COMMAND PANEL -->
+
+<section class="panel">
+
+    <p class="eyebrow">SUPREME COMMAND</p>
+    <h2>🎮 Commander Controls</h2>
+
+    <div class="actions">
+
+        <button id="coordinateBtn">
+            Coordinate Teams
+        </button>
+
+        <button id="restBtn">
+            Rest & Recover
+        </button>
+
+        <button id="cctvBtn">
+            Check CCTV
+        </button>
+
+        <button id="nextDayBtn">
+            Advance Day
+        </button>
+
+        <button id="saveBtn">
+            Save Game
+        </button>
+
+        <button id="loadBtn">
+            Load Game
+        </button>
+
+        <button id="resetBtn">
+            New Game
+        </button>
+
+    </div>
+
+    <div class="mission">
+
+        <div class="mission-heading">
+            <span>Containment Progress</span>
+            <strong id="progressText">0%</strong>
+        </div>
+
+        <div class="meter large">
+            <i id="missionBar"></i>
+        </div>
+
+        <p id="missionStatus">
+            Awaiting orders.
+        </p>
+
+    </div>
+
+</section>
+
+<!-- COMMAND LOG -->
+
+<section class="panel">
+
+    <p class="eyebrow">COMMUNICATIONS CENTRE</p>
+    <h2>📡 Operations Log</h2>
+
+    <div id="log" class="log">
+        New Eden command network online.
+        <br>
+        All departments are awaiting orders.
+    </div>
+
+</section>
+
+</main>
+
+<footer>
+    NEW EDEN SURVIVAL SYSTEM
+    <br>
+    COMMANDER EDITION
+</footer>
+
+<script src="script.js"></script>
+
+
+</body>
+</html>
